@@ -28,7 +28,7 @@ button{font:700 1.2rem 'Dancing Script',cursive;border:0;border-radius:99px;padd
 h1{margin:0;font:400 clamp(3.5rem,19vw,7rem)/1.15 'Great Vibes',cursive;text-shadow:0 0 14px #ff5fa8,0 0 40px #ff5fa8}
 #letter{margin:0;font-size:1.35rem;line-height:1.6;white-space:pre-line;max-width:30ch}
 #end{background:#090410b8}
-#env{background:#090410}
+#env{background:#090410;z-index:3}
 #paper{position:relative;width:min(300px,100%);aspect-ratio:3/2;background:#ffc4df;border-radius:10px;box-shadow:0 0 45px #ff5fa8;cursor:pointer;overflow:hidden;padding:0;transition:transform .6s .5s,opacity .6s .5s}
 #paper i{position:absolute;inset:0 0 40%;background:#ff9fca;clip-path:polygon(0 0,100% 0,50% 100%)}
 #paper b{position:absolute;left:50%;top:60%;width:60px;height:60px;margin:-30px;border-radius:50%;background:#c2185b;color:#fff;font:34px/60px serif;transition:transform .5s,opacity .5s}
@@ -65,12 +65,12 @@ Năm sau, mình lại đón Noel cùng nhau nha ♥`,
   ngayBatDau: "2022-04-01", // ngày bắt đầu bên nhau, dạng "2024-02-14" (để trống thì ẩn)
   cauHoi: "Năm sau đón Noel cùng mình nhé?",
   nhac: true, // false = tắt nhạc
-  // 3 quả châu ảnh: dán ảnh vào giữa dấu "" sau chữ anh
+  // quả châu ảnh: tên file ảnh nằm cùng thư mục với index.html, các dòng cách nhau bằng dấu phẩy
   anh: [
     { anh: "1.png", loi: "Cảm ơn vì là một phần trong thanh xuân của tớ" },
     { anh: "2.png", loi: "Giáng sinh say rượu say tình, còn anh ngốc nghếch say mình em thôi♥" },
-    { anh: "3.png", loi: "Noel đẹp nhất về đêm, còn cậu đẹp nhất khi thêm tớ vào♥" }
-    { anh: "4.png", loi: "Noel thì Mary Christmas, còn cậu thì Marry Me =))" }
+    { anh: "3.png", loi: "Noel đẹp nhất về đêm, còn cậu đẹp nhất khi thêm tớ vào♥" },
+    { anh: "4.png", loi: "Noel thì Mary Christmas, còn cậu thì Marry Me =))" },
     { anh: "5.png", loi: "Uầy bức ảnh này cậu  xinh vaiz ò lun ấy, vậy mà cứ che mặt hoài" }
   ]
 };
@@ -112,7 +112,7 @@ const snow=Array.from({length:170},()=>({x:R(),y:R(),s:R(1.8,.5),v:R(.05,.015),p
 const heart=(u)=>[16*Math.sin(u)**3,-(13*Math.cos(u)-5*Math.cos(2*u)-2*Math.cos(3*u)-Math.cos(4*u))];
 let rot=0, vel=0, drag=null;
 const seen=new Set();
-const balls=NOI_DUNG.anh.map((d,i)=>{const img=new Image(); if(d.anh) img.src=d.anh; return {d,img,h:[.16,.39,.61][i],a:1.57+i*2.094,x:0,y:0,r:0,z:0}});
+const balls=NOI_DUNG.anh.map((d,i)=>{const img=new Image(); if(d.anh) img.src=d.anh; return {d,img,h:.1+i*.6/Math.max(1,NOI_DUNG.anh.length-1),a:1.57+i*2.4,x:0,y:0,r:0,z:0}});
 function ornament(b){
   const {x,y,r}=b;
   g.globalCompositeOperation='lighter'; dot(x,y,r*.85,'#ff4f9a',.8);
@@ -163,7 +163,7 @@ function draw(ms){
       const x=cx+Math.cos(a)*p.r*th, y=base-p.h*th+z*th*.16;
       const bx=cx+p.sx*th*.6, by=base-th*.5+p.sy*th*.6;
       const al=(.6+.4*Math.sin(now*3+p.p))*(.75+z*1.2)*k, X=bx+(x-bx)*k, Y=by+(y-by)*k;
-      const lit=p.h<seen.size/3;
+      const lit=p.h<seen.size/balls.length;
       dot(X,Y,p.s*(1+z*.6)*(lit?1.25:1),p.col,al*(lit?1.35:.75));
       if(p.h<.22&&p.s>1) dot(X,base+(base-Y)*.35+6,p.s,p.col,al*.25);
     }
@@ -212,14 +212,14 @@ function music(){
 }
 function open(){
   t0=performance.now()/1000; $('start').remove(); if(NOI_DUNG.nhac) music();
-  setTimeout(()=>{$('hint').textContent='Vuốt để xoay, chạm ảnh để mở (0/3)'; $('hint').style.opacity=1},5200);
+  setTimeout(()=>{$('hint').textContent=`Vuốt để xoay, chạm ảnh để mở (0/${balls.length})`; $('hint').style.opacity=1},5200);
 }
 function show(b){
   seen.add(b); $('img').hidden=!b.d.anh; if(b.d.anh) $('img').src=b.d.anh;
   $('wish').textContent=b.d.loi; $('modal').hidden=false;
 }
 $('close').onclick=()=>{
-  $('modal').hidden=true; $('hint').textContent=`Vuốt để xoay, chạm ảnh để mở (${seen.size}/3)`;
+  $('modal').hidden=true; $('hint').textContent=`Vuốt để xoay, chạm ảnh để mở (${seen.size}/${balls.length})`;
   if(seen.size===balls.length&&$('next').hidden){
     $('next').hidden=false;
     for(let i=0;i<6;i++) setTimeout(()=>burst(cx+(i?R(90,-90):0),base-th*1.04+(i?R(60,-40):0)),i*250);
@@ -269,7 +269,7 @@ c.onpointercancel=()=>drag=null;
 c.onkeydown=e=>{
   if(t0===null){if(e.key==='Enter') open(); return}
   if(e.key==='ArrowLeft') vel=.08; if(e.key==='ArrowRight') vel=-.08;
-  if('123'.includes(e.key)) show(balls[e.key-1]);
+  if(balls[e.key-1]) show(balls[e.key-1]);
 };
 </script>
 </body>
